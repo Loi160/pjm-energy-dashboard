@@ -13,8 +13,11 @@ ROOT_DIR = Path(__file__).resolve().parent
 def find_free_port(start_port: int = 8080) -> int:
     for port in range(start_port, start_port + 20):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            if s.connect_ex(("127.0.0.1", port)) != 0:
+            try:
+                s.bind(("127.0.0.1", port))
                 return port
+            except OSError:
+                continue
     return 0
 
 
