@@ -63,6 +63,8 @@ pjm-energy-dashboard/
 ├── data/
 │   ├── energy-data.js         # Data agregasi siap-pakai untuk browser
 │   └── pjm_energy_summary.json# Ringkasan data terstruktur (JSON)
+├── vendor/
+│   └── chart.umd.js           # Library Chart.js v4.4.7 (lokal, tanpa CDN)
 ├── scripts/
 │   └── build_data.py          # Skrip Python agregasi dataset CSV
 ├── run.py                     # Peluncur lokal singkat (auto-port & buka browser)
