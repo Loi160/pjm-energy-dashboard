@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Konsumsi Energi Listrik PJM | Visualisasi Data</title>
+  <meta name="description" content="Dashboard interaktif visualisasi data konsumsi energi listrik per jam wilayah PJM Interconnection (PJME, AEP, DOM) menggunakan Chart.js." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="./data/energy-data.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero-header">
+      <div class="hero-text">
+        <div class="badge-row">
+          <span class="badge badge-primary">Visualisasi Data • Chart.js</span>
+          <span class="badge badge-neutral" id="datasetRangeBadge">382.828 Rekaman Per Jam • 2002–2018</span>
+        </div>
+        <h1>Dashboard Konsumsi Energi Listrik Regional PJM</h1>
+        <p class="subtitle">
+          Analisis perbandingan beban listrik, tren konsumsi jangka panjang, dan komposisi energi pada tiga wilayah utilitas utama jaringan PJM Interconnection: <strong>PJME</strong>, <strong>AEP</strong>, dan <strong>DOM</strong>.
+        </p>
+      </div>
+
+      <div class="filter-panel" aria-label="Filter Dashboard">
+        <div class="filter-group">
+          <label for="yearFilter">Periode Analisis</label>
+          <select id="yearFilter" class="select-control">
+            <option value="all">Semua Tahun Setara (2006–2017)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="regionFilter">Fokus Wilayah</label>
+          <select id="regionFilter" class="select-control">
+            <option value="ALL">Semua Wilayah (PJME, AEP, DOM)</option>
+            <option value="PJME">PJM East (PJME)</option>
+            <option value="AEP">American Electric Power (AEP)</option>
+            <option value="DOM">Dominion Virginia Power (DOM)</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="Ringkasan Metrik Utama">
+        <article class="kpi-card">
+          <div class="kpi-label">Total Energi Terkonsumsi</div>
+          <div class="kpi-value" id="kpiTotalTWh">—</div>
+          <div class="kpi-meta" id="kpiTotalMeta">Akumulasi periode terpilih</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Rata-Rata Beban Gabungan</div>
+          <div class="kpi-value" id="kpiMeanMW">—</div>
+          <div class="kpi-meta" id="kpiMeanMeta">Rata-rata beban per jam</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Beban Puncak Tertinggi</div>
+          <div class="kpi-value" id="kpiPeakMW">—</div>
+          <div class="kpi-meta" id="kpiPeakMeta">Rekor beban puncak wilayah</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Kontributor Terbesar</div>
+          <div class="kpi-value" id="kpiTopRegion">—</div>
+          <div class="kpi-meta" id="kpiTopMeta">Pangsa konsumsi total</div>
+        </article>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="charts-grid" aria-label="Visualisasi Data Chart.js">
+        <!-- Line Chart (Full Width) -->
+        <article class="chart-card chart-card-wide">
+          <div class="chart-header">
+            <div>
+              <span class="chart-type-tag tag-line">Line Chart</span>
+              <h2 id="lineChartTitle">Tren Rata-Rata Beban Listrik Tahunan (2006–2017)</h2>
+              <p class="chart-desc" id="lineChartDesc">
+                Menampilkan pergerakan rata-rata konsumsi energi listrik (MW) antar wilayah dari tahun ke tahun.
+              </p>
+            </div>
+            <div class="tab-group" role="tablist" aria-label="Mode Line Chart">
+              <button type="button" class="tab-btn active" data-line-mode="timeline">Tren Waktu</button>
+              <button type="button" class="tab-btn" data-line-mode="hourly">Profil 24 Jam</button>
+              <button type="button" class="tab-btn" data-line-mode="seasonal">Pola Musiman</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap chart-canvas-tall">
+            <canvas id="lineChartCanvas" aria-label="Line Chart Tren Konsumsi Energi"></canvas>
+          </div>
+        </article>
+
+        <!-- Bar Chart -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <span class="chart-type-tag tag-bar">Bar Chart</span>
+              <h2 id="barChartTitle">Perbandingan Beban Listrik Antar Wilayah</h2>
+              <p class="chart-desc" id="barChartDesc">
+                Membandingkan rata-rata beban dan beban puncak (MW) antara PJME, AEP, dan DOM.
+              </p>
+            </div>
+            <div class="tab-group" role="tablist" aria-label="Mode Bar Chart">
+              <button type="button" class="tab-btn active" data-bar-mode="region">Antar Wilayah</button>
+              <button type="button" class="tab-btn" data-bar-mode="weekday">Hari Kerja vs Akhir Pekan</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="barChartCanvas" aria-label="Bar Chart Perbandingan Wilayah"></canvas>
+          </div>
+        </article>
+
+        <!-- Pie Chart -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <span class="chart-type-tag tag-pie">Pie Chart</span>
+              <h2 id="pieChartTitle">Proporsi Total Konsumsi Energi per Wilayah</h2>
+              <p class="chart-desc" id="pieChartDesc">
+                Menunjukkan komposisi kontribusi energi (TWh & persentase) masing-masing wilayah utilitas.
+              </p>
+            </div>
+            <div class="tab-group" role="tablist" aria-label="Mode Pie Chart">
+              <button type="button" class="tab-btn active" data-pie-mode="region">Per Wilayah</button>
+              <button type="button" class="tab-btn" data-pie-mode="timebucket">Per Periode Waktu</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="pieChartCanvas" aria-label="Pie Chart Proporsi Konsumsi Energi"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- Insight & Dataset Notes -->
+      <section class="insights-section" aria-label="Ringkasan Wawasan Data">
+        <article class="insight-panel">
+          <h3>Temuan Utama Dataset</h3>
+          <ul class="insight-list" id="insightList">
+            <li>
+              <strong>Dominasi Wilayah PJME:</strong> PJM East menyumbang <strong>54,8%</strong> (3.370,97 TWh) dari total konsumsi listrik gabungan pada periode 2006–2017 dengan rata-rata beban 32.051 MW.
+            </li>
+            <li>
+              <strong>Puncak Musiman Ganda:</strong> Beban listrik memuncak pada bulan <em>Juli–Agustus</em> (pendingin ruangan musim panas) dan kembali naik pada <em>Desember–Januari</em> (pemanas musim dingin).
+            </li>
+            <li>
+              <strong>Pola Harian &amp; Hari Kerja:</strong> Konsumsi listrik menurun signifikan pada dini hari (00.00–05.00), meningkat tajam mulai pukul 06.00, memuncak pada sore hingga malam hari, dan lebih tinggi pada hari kerja (Senin–Jumat) dibanding akhir pekan.
+            </li>
+          </ul>
+        </article>
+
+        <article class="insight-panel">
+          <h3>Informasi Dataset</h3>
+          <dl class="meta-table">
+            <div class="meta-row">
+              <dt>Sumber Dataset</dt>
+              <dd>
+                <a href="https://www.kaggle.com/datasets/robikscube/hourly-energy-consumption" target="_blank" rel="noopener noreferrer">
+                  Kaggle — Hourly Energy Consumption (PJM Interconnection)
+                </a>
+              </dd>
+            </div>
+            <div class="meta-row">
+              <dt>Cakupan File</dt>
+              <dd><code>PJME_hourly.csv</code>, <code>AEP_hourly.csv</code>, <code>DOM_hourly.csv</code></dd>
+            </div>
+            <div class="meta-row">
+              <dt>Total Rekaman</dt>
+              <dd>382.828 baris data konsumsi per jam (Megawatt / MW)</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Periode Setara</dt>
+              <dd>2006–2017 (12 tahun penuh untuk perbandingan adil antar 3 wilayah) &amp; parsial 2018 (Jan–Agu)</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Dashboard Visualisasi Data Berbasis Web • Dibangun dengan HTML, CSS, JavaScript &amp; Chart.js
+      </p>
+      <p class="footer-sub">
+        Dataset oleh PJM Interconnection LLC via Kaggle • Dikelola untuk Tugas Visualisasi Data
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
