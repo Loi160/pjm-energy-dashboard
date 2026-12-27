@@ -89,8 +89,8 @@ Atau klik dua kali `start.bat` di Windows Explorer. Perintah ini otomatis mencar
 
 ## 6. Link Repository & Deployment Aplikasi
 
-- **Repository GitHub:** `<Lengkapi setelah push ke GitHub — mis. https://github.com/Loi160/pjm-energy-dashboard>`
-- **Link Deployment Vercel:** `<Lengkapi setelah deploy di Vercel — mis. https://pjm-energy-dashboard.vercel.app>`
+- **Repository GitHub:** https://github.com/Loi160/pjm-energy-dashboard
+- **Link Deployment Vercel:** `https://pjm-energy-dashboard-azure.vercel.app/
 
 ---
 
