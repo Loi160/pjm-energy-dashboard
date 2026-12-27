@@ -65,6 +65,8 @@ pjm-energy-dashboard/
 │   └── pjm_energy_summary.json# Ringkasan data terstruktur (JSON)
 ├── scripts/
 │   └── build_data.py          # Skrip Python agregasi dataset CSV
+├── run.py                     # Peluncur lokal singkat (auto-port & buka browser)
+├── start.bat                  # Shortcut klik-ganda Windows
 ├── .gitignore
 └── README.md
 ```
@@ -76,11 +78,10 @@ pjm-energy-dashboard/
 Karena dashboard ini menggunakan HTML, CSS, JavaScript statis, Anda dapat membukanya langsung atau menjalankannya melalui server lokal:
 
 ```bash
-# Menggunakan Python HTTP Server
-python -m http.server 8080
+python run.py
 ```
 
-Kemudian buka `http://localhost:8080` di browser.
+Atau klik dua kali `start.bat` di Windows Explorer. Perintah ini otomatis mencari port tersedia (mulai `8080`), mencetak link `http://127.0.0.1:<port>`, dan langsung membuka dashboard di browser.
 
 ---
 
